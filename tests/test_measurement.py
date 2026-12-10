@@ -12,7 +12,7 @@ def valid_kwargs(**overrides):
         g2_minus_1=np.linspace(0.9, 0.0, 10),
         temperature=298.15,
         viscosity=8.9e-4,
-        refractive_index=1.33,
+        solvent_refractive_index=1.33,
         wavelength=633e-9,
         angle=np.deg2rad(173.0),
     )
@@ -30,8 +30,8 @@ def test_arrays_become_float_ndarrays():
 
 
 def test_scalars_become_float():
-    m = Measurement(**valid_kwargs(temperature=np.float64(298), refractive_index=1))
-    for field in ("temperature", "viscosity", "refractive_index", "wavelength", "angle"):
+    m = Measurement(**valid_kwargs(temperature=np.float64(298), solvent_refractive_index=1))
+    for field in ("temperature", "viscosity", "solvent_refractive_index", "wavelength", "angle"):
         assert type(getattr(m, field)) is float
 
 
@@ -90,7 +90,7 @@ def test_q():
         (dict(viscosity=np.nan), "finite"),
         (dict(temperature=0.0), "temperature must be > 0"),
         (dict(viscosity=-1.0), "viscosity must be > 0"),
-        (dict(refractive_index=0.0), "refractive_index must be > 0"),
+        (dict(solvent_refractive_index=0.0), "solvent_refractive_index must be > 0"),
         (dict(wavelength=-633e-9), "wavelength must be > 0"),
         (dict(angle=0.0), "angle"),
         (dict(angle=np.pi), "angle"),

@@ -1,7 +1,5 @@
 """A single DLS measurement: correlation function and experimental conditions (SI units)."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 
 import numpy as np
@@ -21,7 +19,7 @@ class Measurement:
         Sample temperature T (K).
     viscosity : float
         Solvent dynamic viscosity η (Pa·s).
-    refractive_index : float
+    solvent_refractive_index : float
         Solvent refractive index n (dimensionless).
     wavelength : float
         Laser wavelength λ_0 (m).
@@ -35,7 +33,7 @@ class Measurement:
     g2_minus_1: np.ndarray
     temperature: float
     viscosity: float
-    refractive_index: float
+    solvent_refractive_index: float
     wavelength: float
     angle: float
     name: str = ""
@@ -54,12 +52,18 @@ class Measurement:
             raise ValueError("tau must be > 0")
         if np.any(np.diff(tau) <= 0):
             raise ValueError("tau must be greater than 0 and strictly increasing")
-        for field in ("temperature", "viscosity", "refractive_index", "wavelength", "angle"):
+        for field in (
+            "temperature",
+            "viscosity",
+            "solvent_refractive_index",
+            "wavelength",
+            "angle",
+        ):
             value = float(getattr(self, field))
             if not np.isfinite(value):
                 raise ValueError(f"{field} must be finite, got {value}")
             object.__setattr__(self, field, value)
-        for field in ("temperature", "viscosity", "refractive_index", "wavelength"):
+        for field in ("temperature", "viscosity", "solvent_refractive_index", "wavelength"):
             if getattr(self, field) <= 0:
                 raise ValueError(f"{field} must be > 0, got {getattr(self, field)}")
         if not 0 < self.angle < np.pi:
@@ -78,4 +82,4 @@ class Measurement:
 
         Egelhaaf et al. (2025), Ch. 8 "Dynamic light scattering", text following Eq. (34).
         """
-        return 4 * np.pi * self.refractive_index / self.wavelength * np.sin(self.angle / 2)
+        return 4 * np.pi * self.solvent_refractive_index / self.wavelength * np.sin(self.angle / 2)
