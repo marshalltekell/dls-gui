@@ -22,6 +22,8 @@ source = { editable = "." }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pyqtgraph" },
+    { name = "pyside6" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
@@ -31,21 +33,17 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
-gui = [
-    { name = "pyqtgraph" },
-    { name = "pyside6" },
-]
 
 [package.metadata]
 requires-dist = [
     { name = "numpy" },
-    { name = "pyqtgraph", marker = "extra == 'gui'" },
-    { name = "pyside6", marker = "extra == 'gui'" },
+    { name = "pyqtgraph" },
+    { name = "pyside6" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "ruff", marker = "extra == 'dev'" },
     { name = "scipy" },
 ]
-provides-extras = ["dev", "gui"]
+provides-extras = ["dev"]
 
 [[package]]
 name = "iniconfig"
