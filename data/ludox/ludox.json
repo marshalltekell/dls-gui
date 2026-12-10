@@ -1,0 +1,19 @@
+{
+  "instrument": {
+    "name": "Malvern Zetasizer Nano ZS",
+    "wavelength_m": 632.8e-9,
+    "scattering_angle_rad": 3.01942
+  },
+  "sample": {
+    "description": "Ludox AS-30 colloidal silica in DI water",
+    "solvent": "water",
+    "solvent_refractive_index": 1.330,
+    "solvent_viscosity_Pa_s": 0.89e-3,
+    "particle_refractive_index": 1.46
+  },
+  "measurement": {
+    "date": "2022-08-09",
+    "temperature_K": 298.15,
+    "source_file": "2022-08-09-1.dts"
+  }
+}
