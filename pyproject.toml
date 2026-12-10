@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dls-gui"
+version = "0.1.0"
+description = "Interactive DLS fitting"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Marshall Tekell" }]
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+gui = ["PySide6", "pyqtgraph"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
