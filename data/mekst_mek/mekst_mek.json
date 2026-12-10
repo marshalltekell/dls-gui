@@ -1,0 +1,19 @@
+{
+  "instrument": {
+    "name": "Malvern Zetasizer Nano ZS",
+    "wavelength_m": 632.8e-9,
+    "scattering_angle_rad": 3.01942
+  },
+  "sample": {
+    "description": "MEK-ST colloidal silica in MEK, 1 mg/mL, 0.2 um PTFE filtered",
+    "solvent": "methyl ethyl ketone",
+    "solvent_refractive_index": 1.379,
+    "solvent_viscosity_Pa_s": 0.43e-3,
+    "particle_refractive_index": 1.46
+  },
+  "measurement": {
+    "date": "2022-09-21",
+    "temperature_K": 298.15,
+    "source_file": "2022-09-21-1.dts"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "instrument": {
+    "name": "Malvern Zetasizer Nano ZS",
+    "wavelength_m": 632.8e-9,
+    "scattering_angle_rad": 3.01942
+  },
+  "sample": {
+    "description": "Ludox AS-30 colloidal silica in MEK, 1 mg/mL",
+    "solvent": "methyl ethyl ketone",
+    "solvent_refractive_index": 1.379,
+    "solvent_viscosity_Pa_s": 0.43e-3,
+    "particle_refractive_index": 1.46
+  },
+  "measurement": {
+    "date": "2023-03-16",
+    "temperature_K": 298.15,
+    "source_file": "2023-03-23-1.dts"
+  }
+}

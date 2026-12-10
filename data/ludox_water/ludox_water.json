@@ -5,7 +5,7 @@
     "scattering_angle_rad": 3.01942
   },
   "sample": {
-    "description": "Ludox AS-30 colloidal silica in DI water",
+    "description": "Ludox AS-30 colloidal silica in DI water, 1 mg/mL, 0.2 um PTFE filtered",
     "solvent": "water",
     "solvent_refractive_index": 1.330,
     "solvent_viscosity_Pa_s": 0.89e-3,
