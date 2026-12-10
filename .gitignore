@@ -1,0 +1,14 @@
+# Local reference material
+example_repos/
+CLAUDE.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+# OS
+.DS_Store
