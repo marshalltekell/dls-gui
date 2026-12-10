@@ -23,13 +23,14 @@ def synthetic_measurement(
     wavelength: float = 633e-9,
     angle: float = np.deg2rad(173.0),
     beta: float = 0.8,
+    baseline: float = 1.0,
     noise: float = 0.0,
     rng: np.random.Generator | int | None = None,
     name: str = "synthetic",
 ) -> Measurement:
     """Measurement whose g_2(τ) − 1 is computed from a known size distribution.
 
-    g_2(τ) − 1 = β [f^M(q, τ)]^2                       Eq. (27)
+    g_2(τ) = B + β [f^M(q, τ)]^2                        Eq. (27); Frisken (2001), Eq. (2)
     f^M(q, τ) from Eq. (36), with D_j from Eq. (33) and weights n_j b_j^2
 
     Egelhaaf et al. (2025), Ch. 8 "Dynamic light scattering". b_j^2 from `intensity`.
@@ -51,6 +52,8 @@ def synthetic_measurement(
         As in `Measurement` (K, Pa·s, -, m, rad).
     beta : float
         Coherence factor β (dimensionless), Eq. (27).
+    baseline : float
+        Long-time baseline B of g_2 (dimensionless); 1 for an ideal correlator.
     noise : float
         Standard deviation of additive Gaussian noise on g_2(τ) − 1.
     rng : numpy.random.Generator or int, optional
@@ -77,7 +80,7 @@ def synthetic_measurement(
 
     D = diffusion_coefficient(R, temperature, viscosity)
     b2 = n * intensity(R, conditions, particle_refractive_index)
-    g2_minus_1 = beta * field_correlation(conditions.tau, conditions.q, D, b2) ** 2
+    g2_minus_1 = (baseline - 1) + beta * field_correlation(conditions.tau, conditions.q, D, b2) ** 2
 
     if noise > 0:
         g2_minus_1 = g2_minus_1 + np.random.default_rng(rng).normal(0.0, noise, g2_minus_1.size)

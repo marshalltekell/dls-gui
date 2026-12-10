@@ -45,3 +45,10 @@ def test_intensity_model_is_used():
         D = diffusion_coefficient(R, m.temperature, m.viscosity)
         expected = field_correlation(m.tau, m.q, D, model(R, m, 1.45)) ** 2
         np.testing.assert_allclose(m.g2_minus_1, expected, rtol=1e-12)
+
+
+def test_baseline_offsets_g2():
+    # Frisken (2001) Eq. (2): g_2 = B + β [g_1]^2
+    a = synthetic_measurement(50e-9)
+    b = synthetic_measurement(50e-9, baseline=1.002)
+    np.testing.assert_allclose(b.g2_minus_1 - a.g2_minus_1, 0.002, rtol=1e-12)
