@@ -10,7 +10,13 @@ readme = "README.md"
 license = "MIT"
 authors = [{ name = "Marshall Tekell" }]
 requires-python = ">=3.11"
-dependencies = ["numpy", "scipy", "PySide6", "pyqtgraph"]
+dependencies = [
+    "numpy",
+    "scipy",
+    "PySide6",
+    "pyqtgraph",
+    "miepython>=3.4.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
