@@ -16,6 +16,7 @@ from .cumulants import CumulantsResult, fitted_g2_minus_1
 from .distributions import pdf_grid, size_distribution
 from .measurement import Measurement
 from .parametric import DistributionFitResult
+from .regularized import RegularizedFitResult
 from .scattering import intensity_rayleigh
 from .synthetic import model_g2_minus_1
 
@@ -300,6 +301,57 @@ def plot_distribution_fit(
             0.95, 0.95, text, transform=ax.transAxes, ha="right", va="top", fontsize=10, bbox=box
         )
     if fit_label is not None:
+        ax.text(
+            0.05,
+            0.05,
+            fit_label,
+            transform=ax.transAxes,
+            ha="left",
+            va="bottom",
+            fontsize=10,
+            bbox=box,
+        )
+    return ax
+
+
+@styled
+def plot_regularized_fit(
+    measurement: Measurement,
+    result: RegularizedFitResult,
+    ax=None,
+    xscale: str = "log",
+    fit_label: str | None = None,
+):
+    """g_2(τ) − 1 against τ: data as scatter, regularized fit as a red dashed line over the
+    fitted points.
+
+    The fit line is g_2 − 1 = B − 1 + β g_1,fit^2 (Ch. 8 Eq. 27), with g_1,fit the g_1 of the
+    regularized solution.
+
+    Parameters
+    ----------
+    measurement : Measurement
+        Correlation data.
+    result : RegularizedFitResult
+        Fit of `measurement`; the line covers its first `result.n_points` lag times.
+    ax, xscale
+        As in `plot_g2`.
+    fit_label : str, optional
+        Name of the fit, shown in the lower left corner.
+    """
+    tau = measurement.tau
+    t_fit = tau[: result.n_points]
+    fit = result.baseline - 1 + result.beta * result.g1_fit**2
+    if ax is None:
+        _, ax = subplots()
+    ax.scatter(tau, measurement.g2_minus_1, s=6, color="k")
+    ax.plot(t_fit, fit, linewidth=1, color="r", linestyle="--")
+    ax.set_xscale(xscale)
+    ax.set_xlim(tau[0], tau[-1])
+    ax.set_xlabel(r"$\tau$ (s)")
+    ax.set_ylabel(r"$g_2(\tau) - 1$")
+    if fit_label is not None:
+        box = {"boxstyle": "round,pad=0.4", "facecolor": "white", "edgecolor": "k", "linewidth": 1}
         ax.text(
             0.05,
             0.05,
