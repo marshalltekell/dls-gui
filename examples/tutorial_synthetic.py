@@ -6,6 +6,9 @@ R = 14 nm, cv = 0.5; P(R) (left) and (g_2 − B)/β (right).
 Figures 3a-3c: cumulants fits of one noisy Mie measurement, normal distribution, R = 100 nm,
 cv = 0.2; second order, as in ISO 22412.
 3a: linear cumulants fit. 3b: nonlinear cumulants fit. 3c: nonlinear moments fit.
+Figure 4: normal size-distribution fit of one noisy Mie measurement, normal distribution,
+D = 16 ± 2 nm (R_av = 8 nm, cv = 0.125); β and B held at their true values. P(R), synthetic
+and fitted (left); g_2 − 1 and the fit (right), with D_av = 2 R_av and σ_D = 2σ_R.
 
 cv = σ_R / R_av is the coefficient of variation of the number distribution.
 
@@ -21,6 +24,7 @@ import matplotlib.pyplot as plt
 from dls_gui import (
     cumulants_linear,
     cumulants_nonlinear,
+    fit_size_distribution,
     intensity_mie,
     intensity_rayleigh,
     intensity_rgd,
@@ -31,6 +35,7 @@ from dls_gui import (
 )
 from dls_gui.plotting import (
     plot_cumulants_fit,
+    plot_distribution_fit,
     plot_g1_squared,
     plot_size_distribution,
     save_figure,
@@ -96,5 +101,23 @@ plot_fit(noisy, cumulants_nonlinear, "Nonlinear cumulants", "synthetic_cumulants
 
 # Figure 3c: nonlinear moments fit
 plot_fit(noisy, moments_nonlinear, "Nonlinear moments", "synthetic_moments_nonlinear")
+
+# Figure 4: normal size-distribution fit, Mie, with noise
+R, n = pdf_grid(size_distribution("normal", 8e-9, 0.125))
+noisy = measure(R, n, intensity_mie, noise=NOISE, rng=SEED)
+fit = fit_size_distribution(
+    noisy,
+    "normal",
+    intensity=intensity_mie,
+    particle_refractive_index=N_SILICA,
+    beta=BETA,
+    baseline=BASELINE,
+)
+R_fit, n_fit = pdf_grid(size_distribution(fit.family, fit.mean, fit.cv))
+fig4, (ax_p, ax_g) = subplots(2)
+plot_size_distribution(R, n, ax=ax_p, label="Synthetic")
+plot_size_distribution(R_fit, n_fit, ax=ax_p, label="Fit", color="r", linestyle="--")
+plot_distribution_fit(noisy, fit, intensity_mie, N_SILICA, ax=ax_g, fit_label="Normal distribution")
+save_figure(fig4, OUTPUT_DIR, "synthetic_distribution_fit_mie")
 
 plt.show()

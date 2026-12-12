@@ -77,8 +77,10 @@ def pdf_grid(
     """
     if not 0 < tail < 0.5:
         raise ValueError(f"tail must be in (0, 0.5), got {tail}")
+    # Allow rounding error: truncnorm puts its lower bound at loc + a·scale, which for
+    # a = −R_av/σ_R can come out a few ulp below 0.
     lower = dist.support()[0]
-    if lower < 0:
+    if lower < -1e-12 * dist.std():
         raise ValueError(f"dist must have support on R >= 0; its lower bound is {lower}")
     lo = dist.ppf(tail) if r_min is None else r_min
     hi = dist.ppf(1 - tail) if r_max is None else r_max
