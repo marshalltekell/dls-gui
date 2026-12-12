@@ -8,19 +8,28 @@ from .cumulants import (
     moments_nonlinear,
 )
 from .distributions import pdf_grid, size_distribution
+from .genereg import GeneregResult, LinearKernel, Regularizer, genereg, solution_grid
 from .measurement import Measurement
 from .parametric import DistributionFitResult, fit_size_distribution
+from .regularized import RegularizedFitResult, fit_regularized, g1_kernel
 from .scattering import intensity_mie, intensity_rayleigh, intensity_rgd
 from .synthetic import model_g2_minus_1, synthetic_measurement
 
 __all__ = [
     "CumulantsResult",
     "DistributionFitResult",
+    "GeneregResult",
+    "LinearKernel",
     "Measurement",
+    "RegularizedFitResult",
+    "Regularizer",
     "cumulants_linear",
     "cumulants_nonlinear",
+    "fit_regularized",
     "fit_size_distribution",
     "fitted_g2_minus_1",
+    "g1_kernel",
+    "genereg",
     "intensity_mie",
     "intensity_rayleigh",
     "intensity_rgd",
@@ -28,5 +37,6 @@ __all__ = [
     "moments_nonlinear",
     "pdf_grid",
     "size_distribution",
+    "solution_grid",
     "synthetic_measurement",
 ]
