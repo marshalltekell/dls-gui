@@ -1,9 +1,10 @@
 import dataclasses
+import json
 
 import numpy as np
 import pytest
 
-from dls_gui import Measurement
+from dls_gui import Measurement, load_measurement
 
 
 def valid_kwargs(**overrides):
@@ -100,3 +101,24 @@ def test_q():
 def test_invalid_input_raises(overrides, match):
     with pytest.raises(ValueError, match=match):
         Measurement(**valid_kwargs(**overrides))
+
+
+# --- load_measurement ------------------------------------------------------------------------------
+
+
+def test_load_measurement(tmp_path):
+    directory = tmp_path / "sample"
+    directory.mkdir()
+    (directory / "sample.csv").write_text("tau_s,g2_minus_1\n1e-6,0.9\n2e-6,0.8\n4e-6,0.0\n")
+    meta = {
+        "instrument": {"wavelength_m": 632.8e-9, "scattering_angle_rad": 3.0},
+        "sample": {"solvent_refractive_index": 1.33, "solvent_viscosity_Pa_s": 0.89e-3},
+        "measurement": {"temperature_K": 298.15},
+    }
+    (directory / "sample.json").write_text(json.dumps(meta))
+    m = load_measurement(directory)
+    np.testing.assert_array_equal(m.tau, [1e-6, 2e-6, 4e-6])
+    np.testing.assert_array_equal(m.g2_minus_1, [0.9, 0.8, 0.0])
+    assert (m.temperature, m.viscosity) == (298.15, 0.89e-3)
+    assert (m.solvent_refractive_index, m.wavelength, m.angle) == (1.33, 632.8e-9, 3.0)
+    assert m.name == "sample"

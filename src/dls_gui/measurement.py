@@ -1,6 +1,8 @@
 """A single DLS measurement: correlation function and experimental conditions (SI units)."""
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -83,3 +85,27 @@ class Measurement:
         Egelhaaf et al. (2025), Ch. 8 "Dynamic light scattering", text following Eq. (34).
         """
         return 4 * np.pi * self.solvent_refractive_index / self.wavelength * np.sin(self.angle / 2)
+
+
+def load_measurement(directory) -> Measurement:
+    """Read `directory`/<name>.csv and `directory`/<name>.json, with <name> the directory name.
+
+    The CSV has columns tau_s (s) and g2_minus_1; the JSON holds the instrument, sample and
+    measurement conditions in SI units. The measurement is named <name>.
+    """
+    directory = Path(directory).expanduser()
+    name = directory.name
+    tau, g2_minus_1 = np.loadtxt(
+        directory / f"{name}.csv", delimiter=",", skiprows=1, unpack=True, ndmin=2
+    )
+    meta = json.loads((directory / f"{name}.json").read_text())
+    return Measurement(
+        tau=tau,
+        g2_minus_1=g2_minus_1,
+        temperature=meta["measurement"]["temperature_K"],
+        viscosity=meta["sample"]["solvent_viscosity_Pa_s"],
+        solvent_refractive_index=meta["sample"]["solvent_refractive_index"],
+        wavelength=meta["instrument"]["wavelength_m"],
+        angle=meta["instrument"]["scattering_angle_rad"],
+        name=name,
+    )

@@ -9,7 +9,7 @@ from .cumulants import (
 )
 from .distributions import pdf_grid, size_distribution
 from .genereg import GeneregResult, LinearKernel, Regularizer, genereg, solution_grid
-from .measurement import Measurement
+from .measurement import Measurement, load_measurement
 from .parametric import DistributionFitResult, fit_size_distribution
 from .regularized import RegularizedFitResult, fit_regularized, g1_kernel
 from .scattering import intensity_mie, intensity_rayleigh, intensity_rgd
@@ -33,6 +33,7 @@ __all__ = [
     "intensity_mie",
     "intensity_rayleigh",
     "intensity_rgd",
+    "load_measurement",
     "model_g2_minus_1",
     "moments_nonlinear",
     "pdf_grid",
