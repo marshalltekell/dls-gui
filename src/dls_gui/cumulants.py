@@ -48,6 +48,9 @@ class CumulantsResult:
         Standard errors of the fitted parameters, keyed by field name; nonlinear fits only.
     chi2_reduced : float or None
         Sum of squared (weighted) residuals divided by degrees of freedom; nonlinear fits only.
+    method : str
+        Fitted form of g_2: "cumulant" (Frisken Eq. 18; linear and cumulant fits) or "moment"
+        (Frisken Eq. 23).
     """
 
     gamma_mean: float
@@ -61,6 +64,7 @@ class CumulantsResult:
     n_points: int
     stderr: dict | None = None
     chi2_reduced: float | None = None
+    method: str = "cumulant"
 
 
 def _n_fit_points(y: np.ndarray, cutoff: float | None, n_params: int) -> int:
@@ -82,7 +86,9 @@ def _check_order(order: int) -> None:
         raise ValueError(f"order must be 2 or 3, got {order}")
 
 
-def _result(measurement, gamma_mean, mu2, mu3, beta, baseline, n, stderr=None, chi2=None):
+def _result(
+    measurement, gamma_mean, mu2, mu3, beta, baseline, n, stderr=None, chi2=None, method="cumulant"
+):
     D_mean = float(gamma_mean / measurement.q**2)
     return CumulantsResult(
         gamma_mean=float(gamma_mean),
@@ -96,6 +102,7 @@ def _result(measurement, gamma_mean, mu2, mu3, beta, baseline, n, stderr=None, c
         n_points=int(n),
         stderr=stderr,
         chi2_reduced=None if chi2 is None else float(chi2),
+        method=method,
     )
 
 
@@ -152,7 +159,28 @@ def _moment_model(s, p):
     return a + beta * np.exp(-2 * g * s) * (1 + m2 * s**2 / 2 - m3 * s**3 / 6) ** 2
 
 
-def _fit_nonlinear(model, measurement, cutoff, order, sigma):
+_MODELS = {"cumulant": _cumulant_model, "moment": _moment_model}
+
+
+def fitted_g2_minus_1(result: CumulantsResult, tau) -> np.ndarray:
+    """g_2(τ) − 1 of a fitted model at lag times τ (s).
+
+    Evaluates Frisken (2001) Eq. (18) or Eq. (23), as given by `result.method`, minus 1:
+
+        g_2(τ) − 1 = (B − 1) + β exp(−2Γ̄τ + μ_2 τ^2 − (μ_3/3) τ^3)               Eq. (18)
+        g_2(τ) − 1 = (B − 1) + β exp(−2Γ̄τ) (1 + (μ_2/2!) τ^2 − (μ_3/3!) τ^3)^2   Eq. (23)
+
+    with μ_3 = 0 for a second-order fit.
+    """
+    tau = np.asarray(tau, dtype=float)
+    p = [result.baseline - 1, result.beta, result.gamma_mean, result.mu2]
+    if result.mu3 is not None:
+        p.append(result.mu3)
+    return _MODELS[result.method](tau, np.array(p))
+
+
+def _fit_nonlinear(method, measurement, cutoff, order, sigma):
+    model = _MODELS[method]
     _check_order(order)
     n_params = order + 2  # B, β, Γ̄, μ_2 [, μ_3]
     y = measurement.g2_minus_1
@@ -199,6 +227,7 @@ def _fit_nonlinear(model, measurement, cutoff, order, sigma):
         n,
         stderr,
         chi2,
+        method,
     )
 
 
@@ -224,7 +253,7 @@ def cumulants_nonlinear(
     sigma : numpy.ndarray, optional
         Standard deviation of each g_2 − 1 point; residuals are divided by it.
     """
-    return _fit_nonlinear(_cumulant_model, measurement, cutoff, order, sigma)
+    return _fit_nonlinear("cumulant", measurement, cutoff, order, sigma)
 
 
 def moments_nonlinear(
@@ -250,4 +279,4 @@ def moments_nonlinear(
     sigma : numpy.ndarray, optional
         Standard deviation of each g_2 − 1 point; residuals are divided by it.
     """
-    return _fit_nonlinear(_moment_model, measurement, cutoff, order, sigma)
+    return _fit_nonlinear("moment", measurement, cutoff, order, sigma)

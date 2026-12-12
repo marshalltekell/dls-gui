@@ -12,6 +12,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 
+from .cumulants import CumulantsResult, fitted_g2_minus_1
 from .measurement import Measurement
 
 STYLE = Path(__file__).parent / "style" / "dls.mplstyle"
@@ -160,3 +161,61 @@ def plot_g1_squared(
     return _plot_vs_tau(
         ax, measurement.tau, np.asarray(y), r"$(g_2(\tau) - B)/\beta$", xscale, label, color
     )
+
+
+@styled
+def plot_cumulants_fit(
+    measurement: Measurement,
+    result: CumulantsResult,
+    ax=None,
+    xscale: str = "log",
+    annotate: bool = True,
+    fit_label: str | None = None,
+):
+    """g_2(τ) − 1 against τ: data as scatter, fit as a red dashed line over the fitted points.
+
+    With `annotate`, the upper right corner shows the apparent hydrodynamic diameter
+    D_app = 2 R_app (nm) and PDI = σ_D^2 (Ch. 8 Eq. 39).
+
+    Parameters
+    ----------
+    measurement : Measurement
+        Correlation data.
+    result : CumulantsResult
+        Fit of `measurement`; the line covers its first `result.n_points` lag times.
+    ax, xscale
+        As in `plot_g2`.
+    annotate : bool
+        Show D_app and PDI.
+    fit_label : str, optional
+        Name of the fit, shown in the lower left corner.
+    """
+    tau = measurement.tau
+    t_fit = tau[: result.n_points]
+    if ax is None:
+        _, ax = subplots()
+    ax.scatter(tau, measurement.g2_minus_1, s=6, color="k")
+    ax.plot(t_fit, fitted_g2_minus_1(result, t_fit), linewidth=1, color="r", linestyle="--")
+    ax.set_xscale(xscale)
+    ax.set_xlim(tau[0], tau[-1])
+    ax.set_xlabel(r"$\tau$ (s)")
+    ax.set_ylabel(r"$g_2(\tau) - 1$")
+    box = {"boxstyle": "round,pad=0.4", "facecolor": "white", "edgecolor": "k", "linewidth": 1}
+    if annotate:
+        D_app = 2e9 * result.R_app  # nm
+        text = rf"$D_{{\mathrm{{app}}}}$ = {D_app:.1f} nm" + f"\nPDI = {result.sigma_D2:.3f}"
+        ax.text(
+            0.95, 0.95, text, transform=ax.transAxes, ha="right", va="top", fontsize=10, bbox=box
+        )
+    if fit_label is not None:
+        ax.text(
+            0.05,
+            0.05,
+            fit_label,
+            transform=ax.transAxes,
+            ha="left",
+            va="bottom",
+            fontsize=10,
+            bbox=box,
+        )
+    return ax
