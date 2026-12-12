@@ -16,6 +16,7 @@ dependencies = [
     "PySide6",
     "pyqtgraph",
     "miepython>=3.4.0",
+    "matplotlib>=3.11.2",
 ]
 
 [project.optional-dependencies]

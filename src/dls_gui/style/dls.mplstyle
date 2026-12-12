@@ -1,0 +1,26 @@
+axes.labelsize: 14
+
+axes.grid.which: both
+xtick.minor.visible: True
+ytick.minor.visible: True
+
+axes.linewidth: 2
+axes.edgecolor: black
+
+xtick.direction: in
+ytick.direction: in
+xtick.major.width: 1.4
+ytick.major.width: 1.4
+xtick.minor.width: 1.4
+ytick.minor.width: 1.4
+
+xtick.labelsize: 14
+ytick.labelsize: 14
+
+xtick.top: True
+ytick.right: True
+xtick.bottom: True
+ytick.left: True
+
+font.sans-serif: Arial
+font.family: Arial
